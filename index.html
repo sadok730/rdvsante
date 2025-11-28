@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2196F3">
+  <title>Application Complète</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="src/assets/icons/icon-192x192.png" type="image/png">
+  <style>
+    * { box-sizing: border-box; }
+    :root { --primary: #2b8bf2; --accent: #ffb547; --muted: #6b7280; --card: #fff; --bg: #f6f8fb; }
+    body { 
+      font-family: Inter, Segoe UI, Arial, sans-serif; 
+      background: var(--bg); 
+      color: #0f172a; 
+      margin: 0; 
+      padding: 0;
+    }
+    .app { min-height: 100vh; display: flex; flex-direction: column; }
+    .navbar {
+      background: linear-gradient(135deg, var(--primary), #6e57e8);
+      color: white;
+      padding: 12px 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      overflow-x: auto;
+    }
+    .navbar h1 { margin: 0; font-size: 1.3rem; flex: 0 0 auto; }
+    .nav-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.3); }
+    .nav-btn.active { background: white; color: var(--primary); font-weight: 600; }
+    .content { flex: 1; overflow-y: auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary), #6e57e8);
+      color: white;
+      padding: 40px 16px;
+      text-align: center;
+    }
+    .hero h2 { margin: 0 0 8px; font-size: 2rem; }
+    .hero p { margin: 0 0 20px; opacity: 0.95; }
+    .container { max-width: 720px; margin: 20px auto; padding: 18px; }
+    .mini-hero {
+      background: linear-gradient(135deg, #f3f6ff, #fff);
+      padding: 18px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .mini-hero h3 { margin: 0 0 4px; }
+    .mini-hero p { margin: 0; opacity: 0.8; font-size: 0.9rem; }
+    .form { display: flex; flex-direction: column; gap: 12px; }
+    .form label { font-weight: 600; }
+    .form input, .form select {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e6e9ee;
+      font-size: 1rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.primary { background: var(--primary); color: white; }
+    .btn.primary:hover { opacity: 0.9; }
+    .btn.ghost { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+    .btn-block { width: 100%; }
+    .input-row { position: relative; display: flex; align-items: center; }
+    .input-row input { flex: 1; }
+    .password-toggle {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+    }
+    .error-message {
+      color: #b91c1c;
+      background: #fff1f2;
+      border: 1px solid #fecaca;
+      padding: 8px;
+      border-radius: 8px;
+      margin-top: 6px;
+      display: none;
+    }
+    .error-message.show { display: block; }
+    .result {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #e6fff6;
+      color: #064e3b;
+    }
+    .links { text-align: center; margin-top: 12px; font-size: 0.9rem; }
+    .links a { color: var(--primary); text-decoration: none; margin: 0 4px; cursor: pointer; }
+    .links a:hover { text-decoration: underline; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .card h4 { margin: 0 0 12px; }
+    .card p { margin: 4px 0; opacity: 0.8; font-size: 0.9rem; }
+    .appointment-item {
+      background: #f9fafb;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .appointment-item h5 { margin: 0; }
+    .quick-actions { display: flex; flex-direction: column; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="navbar">
+      <h1>🏥</h1>
+      <button class="nav-btn active" onclick="showSection('home')">🏠 Accueil</button>
+      <button class="nav-btn" onclick="showSection('login')">🔐 Patient</button>
+      <button class="nav-btn" onclick="showSection('register')">📝 S'inscrire</button>
+      <button class="nav-btn" onclick="showSection('booking')">📅 Réservation</button>
+      <button class="nav-btn" onclick="showSection('dashboard')">📊 Bord Patient</button>
+      <button class="nav-btn" onclick="showSection('doctor-login')">👨‍⚕️ Médecin</button>
+      <button class="nav-btn" onclick="showSection('about')">ℹ️ À propos</button>
+    </nav>
+
+    <div class="content">
+      <!-- 🏠 HOME SECTION -->
+      <div id="home" class="section active">
+        <div class="hero">
+          <h2>👋 Bienvenue</h2>
+          <p>Trouvez un médecin, réservez un rendez-vous et recevez un rappel. Simple, rapide, humain.</p>
+        </div>
+        <div class="container">
+          <div class="card-grid">
+            <div class="card">
+              <h4>📋 Facile à Utiliser</h4>
+              <p>Interface épurée, gros boutons, instructions claires.</p>
+            </div>
+            <div class="card">
+              <h4>🔒 Sécurisé</h4>
+              <p>Vos informations restent locales et privées.</p>
+            </div>
+            <div class="card">
+              <h4>🔔 Rappels</h4>
+              <p>Recevez une notification avant votre rendez-vous.</p>
+            </div>
+          </div>
+          <div style="text-align: center; margin-top: 30px;">
+            <button class="btn primary" onclick="showSection('booking')" style="margin-right: 12px;">📅 Réserver Maintenant</button>
+            <button class="btn ghost" onclick="showSection('login')">🔐 Se Connecter</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🔐 LOGIN SECTION -->
+      <div id="login" class="section">
+        <div class="container">
+          <div class="mini-hero">
+            <h3>🔐 Se connecter</h3>
+            <p>Entrez votre adresse e-mail pour continuer</p>
+          </div>
+          <form id="loginForm" class="form">
+            <label for="loginEmail">Adresse e-mail</label>
+            <input id="loginEmail" name="email" type="email" placeholder="prenom.nom@email.com" required>
+
+            <label for="loginPassword">Mot de passe</label>
+            <div class="input-row">
+              <input id="loginPassword" name="password" type="password" placeholder="••••••••" required>
+              <button type="button" class="password-toggle" onclick="toggleLoginPassword()">👁️</button>
+            </div>
+
+            <div id="loginError" class="error-message" role="alert" aria-live="assertive"></div>
+
+            <button id="loginSubmit" class="btn primary" type="submit">Se connecter</button>
+          </form>
+          <div class="links">
+            <a onclick="showSection('register')">Créer un compte</a> • 
+            <a onclick="showSection('home')">Retour</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📝 REGISTER SECTION -->
+      <div id="register" class="section">
+        <div class="container">
+          <div class="mini-hero">
+            <h3>Créer un compte</h3>
+            <p>C'est rapide — entrez vos informations pour commencer</p>
+          </div>
+          <form id="registerForm" class="form">
+            <label for="regFirstName">Prénom</label>
+            <input id="regFirstName" name="firstName" type="text" placeholder="Jean" required>
+
+            <label for="regLastName">Nom</label>
+            <input id="regLastName" name="lastName" type="text" placeholder="Dupont" required>
+
+            <label for="regEmail">E-mail</label>
+            <input id="regEmail" name="email" type="email" placeholder="prenom.nom@email.com" required>
+
+            <label for="regPassword">Mot de passe</label>
+            <input id="regPassword" name="password" type="password" placeholder="••••••••" minlength="6" required>
+
+            <label for="regConfirmPassword">Confirmer mot de passe</label>
+            <input id="regConfirmPassword" name="confirmPassword" type="password" placeholder="••••••••" minlength="6" required>
+
+            <div id="regError" class="error-message" role="alert" aria-live="assertive"></div>
+
+            <button id="regSubmit" class="btn primary" type="submit">Créer un compte</button>
+          </form>
+          <div class="links">
+            <a onclick="showSection('login')">Déjà un compte ? Se connecter</a> • 
+            <a onclick="showSection('home')">Retour</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📅 BOOKING SECTION -->
+      <div id="booking" class="section">
+        <div class="container">
+          <div class="mini-hero">
+            <h3>📅 Réserver un rendez-vous</h3>
+            <p>Choisissez une spécialité, une date et confirmez</p>
+          </div>
+          <form id="bookingForm" class="form">
+            <label for="specialty">Spécialité</label>
+            <select id="specialty" name="specialty" required>
+              <option value="">-- Sélectionner --</option>
+              <option value="Généraliste">Généraliste</option>
+              <option value="Cardiologue">Cardiologue</option>
+              <option value="Dermatologue">Dermatologue</option>
+              <option value="Dentiste">Dentiste</option>
+              <option value="Ophtalmologue">Ophtalmologue</option>
+            </select>
+
+            <label for="date">Date</label>
+            <input id="date" name="date" type="date" required>
+
+            <label for="name">Votre nom</label>
+            <input id="name" name="name" type="text" placeholder="Jean Dupont" required>
+
+            <button class="btn primary" type="submit">✅ Confirmer la réservation</button>
+          </form>
+          <div id="bookingResult" class="result" style="display: none;"></div>
+          <div class="links">
+            <a onclick="showSection('home')">Retour</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 👨‍⚕️ DOCTOR LOGIN SECTION -->
+      <div id="doctor-login" class="section">
+        <div class="container">
+          <div class="mini-hero">
+            <h3>👨‍⚕️ Espace Médecins</h3>
+            <p>Connectez-vous ou inscrivez-vous à notre plateforme</p>
+          </div>
+          <div style="text-align: center; margin: 20px 0;">
+            <button class="btn primary" onclick="showSection('doctor-login-form')" style="margin-right: 12px;">🔐 Se Connecter</button>
+            <button class="btn ghost" onclick="showSection('doctor-register')">📝 S'inscrire</button>
+          </div>
+          <div class="card-grid" style="margin-top: 20px;">
+            <div class="card">
+              <h4>👨‍⚕️ Avantages pour Médecins</h4>
+              <ul style="margin: 0; padding: 0 0 0 20px; opacity: 0.8; font-size: 0.9rem;">
+                <li>Gérez vos horaires de travail</li>
+                <li>Consultez vos rendez-vous</li>
+                <li>Recevez les notifications</li>
+                <li>Accédez aux données patients</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🔐 DOCTOR LOGIN FORM -->
+      <div id="doctor-login-form" class="section">
+        <div class="container">
+          <div class="mini-hero">
+            <h3>🔐 Connexion Médecin</h3>
+            <p>Entrez vos identifiants professionnels</p>
+          </div>
+          <form id="doctorLoginForm" class="form">
+            <label for="doctorEmail">Adresse e-mail professionnelle</label>
+            <input id="doctorEmail" name="email" type="email" placeholder="dr.prenom.nom@clinic.com" required>
+
+            <label for="doctorLoginPassword">Mot de passe</label>
+            <div class="input-row">
+              <input id="doctorLoginPassword" name="password" type="password" placeholder="••••••••" required>
+              <button type="button" class="password-toggle" onclick="toggleDoctorLoginPassword()">👁️</button>
+            </div>
+
+            <div id="doctorLoginError" class="error-message" role="alert" aria-live="assertive"></div>
+
+            <button id="doctorLoginSubmit" class="btn primary" type="submit">Se connecter</button>
+          </form>
+          <div class="links">
+            <a onclick="showSection('doctor-register')">Pas encore inscrit ? S'inscrire</a> • 
+            <a onclick="showSection('doctor-login')">Retour</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📝 DOCTOR REGISTER SECTION -->
+      <div id="doctor-register" class="section">
+        <div class="container">
+          <div class="mini-hero">
+            <h3>📝 Inscription Médecin</h3>
+            <p>Créez votre compte professionnel en quelques étapes</p>
+          </div>
+          <form id="doctorRegisterForm" class="form">
+            <label for="docFirstName">Prénom</label>
+            <input id="docFirstName" name="firstName" type="text" placeholder="Jean" required>
+
+            <label for="docLastName">Nom</label>
+            <input id="docLastName" name="lastName" type="text" placeholder="Dupont" required>
+
+            <label for="docSpecialty">Spécialité</label>
+            <select id="docSpecialty" name="specialty" required>
+              <option value="">-- Sélectionner --</option>
+              <option value="Généraliste">Généraliste</option>
+              <option value="Cardiologue">Cardiologue</option>
+              <option value="Dermatologue">Dermatologue</option>
+              <option value="Dentiste">Dentiste</option>
+              <option value="Ophtalmologue">Ophtalmologue</option>
+              <option value="Orthopédiste">Orthopédiste</option>
+              <option value="Pédiatre">Pédiatre</option>
+            </select>
+
+            <label for="docLicense">Numéro de licence/Ordre</label>
+            <input id="docLicense" name="license" type="text" placeholder="Ex: 12345" required>
+
+            <label for="docClinic">Clinique / Cabinet</label>
+            <input id="docClinic" name="clinic" type="text" placeholder="Nom de votre établissement" required>
+
+            <label for="docEmail">E-mail professionnel</label>
+            <input id="docEmail" name="email" type="email" placeholder="dr.prenom.nom@clinic.com" required>
+
+            <label for="docPhone">Téléphone</label>
+            <input id="docPhone" name="phone" type="tel" placeholder="+33 6 XX XX XX XX" required>
+
+            <label for="docPassword">Mot de passe</label>
+            <input id="docPassword" name="password" type="password" placeholder="••••••••" minlength="6" required>
+
+            <label for="docConfirmPassword">Confirmer mot de passe</label>
+            <input id="docConfirmPassword" name="confirmPassword" type="password" placeholder="••••••••" minlength="6" required>
+
+            <div id="docRegError" class="error-message" role="alert" aria-live="assertive"></div>
+
+            <button id="docRegSubmit" class="btn primary" type="submit">Créer un compte Médecin</button>
+          </form>
+          <div class="links">
+            <a onclick="showSection('doctor-login-form')">Déjà inscrit ? Se connecter</a> • 
+            <a onclick="showSection('doctor-login')">Retour</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📊 DASHBOARD SECTION -->
+      <div id="dashboard" class="section">
+        <div class="hero">
+          <h2>Bienvenue, <span id="dashboardName">Jean</span>! 👋</h2>
+          <p>Gérez vos rendez-vous médicaux</p>
+        </div>
+        <div class="container">
+          <div class="card-grid">
+            <div class="card">
+              <h4>📅 Rendez-vous à venir</h4>
+              <div class="appointment-item">
+                <h5 style="margin: 0 0 4px;">Dr. Sarah Johnson</h5>
+                <p>👨‍⚕️ Médecin Généraliste</p>
+                <p>⏰ Demain, 10:30</p>
+              </div>
+              <div class="appointment-item">
+                <h5 style="margin: 0 0 4px;">Dr. Michael Chen</h5>
+                <p>❤️ Cardiologue</p>
+                <p>⏰ 15 Juin - 14:00</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4>⚡ Actions Rapides</h4>
+              <div class="quick-actions">
+                <button class="btn primary" onclick="showSection('booking')" style="font-size: 0.9rem;">Réserver un RDV</button>
+                <button class="btn ghost" onclick="alert('Recherche de médecins')" style="font-size: 0.9rem;">Trouver Médecins</button>
+                <button class="btn ghost" onclick="alert('Dossiers médicaux')" style="font-size: 0.9rem;">Dossiers Médicaux</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4>💊 Conseils Santé</h4>
+              <p><strong>💧 Hydratation:</strong> 8 verres/jour</p>
+              <p><strong>🏃 Exercice:</strong> 30 min/jour</p>
+              <p><strong>😴 Sommeil:</strong> 7-8h/jour</p>
+            </div>
+          </div>
+          <div style="text-align: center; margin-top: 20px;">
+            <button class="btn ghost" onclick="logoutDashboard()">🚪 Déconnexion</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 👨‍⚕️ DOCTOR DASHBOARD SECTION -->
+      <div id="doctor" class="section">
+        <div class="hero">
+          <h2>Tableau de Bord 👨‍⚕️ Dr. <span id="doctorName">Sarah</span></h2>
+          <p>Gérez votre pratique et vos patients</p>
+        </div>
+        <div class="container">
+          <div class="card-grid">
+            <div class="card">
+              <h4>📋 Profil Médecin</h4>
+              <p><strong>Spécialité:</strong> <span id="doctorSpecialty">Généraliste</span></p>
+              <p><strong>Établissement:</strong> <span id="doctorClinic">---</span></p>
+              <p><strong>Licence:</strong> <span id="doctorLicense">---</span></p>
+              <button class="btn ghost" onclick="editDoctorProfile()" style="font-size: 0.85rem; margin-top: 8px;">✏️ Modifier Profil</button>
+            </div>
+
+            <div class="card">
+              <h4>📅 Rendez-vous d'aujourd'hui</h4>
+              <div id="doctorAppointments">
+                <div class="appointment-item">
+                  <h5>John Doe</h5>
+                  <p>Consultation générale</p>
+                  <p>⏰ 10:30 - 11:00</p>
+                </div>
+                <div class="appointment-item">
+                  <h5>Jane Smith</h5>
+                  <p>Suivi médical</p>
+                  <p>⏰ 14:00 - 14:30</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4>⏲️ Gestion Horaires</h4>
+              <form id="scheduleForm" class="form" style="margin-top: 10px;">
+                <label for="dayOfWeek" style="font-size: 0.9rem;">Jour</label>
+                <select id="dayOfWeek" name="dayOfWeek" required style="font-size: 0.9rem;">
+                  <option value="">Choisir...</option>
+                  <option value="Lundi">Lundi</option>
+                  <option value="Mardi">Mardi</option>
+                  <option value="Mercredi">Mercredi</option>
+                  <option value="Jeudi">Jeudi</option>
+                  <option value="Vendredi">Vendredi</option>
+                </select>
+                <label for="startTime" style="font-size: 0.9rem; margin-top: 8px;">Heure début</label>
+                <input type="time" id="startTime" name="startTime" required style="font-size: 0.9rem;">
+                <label for="endTime" style="font-size: 0.9rem; margin-top: 8px;">Heure fin</label>
+                <input type="time" id="endTime" name="endTime" required style="font-size: 0.9rem;">
+                <button type="submit" class="btn primary" style="margin-top: 8px; font-size: 0.9rem;">💾 Enregistrer</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h4>📊 Statistiques</h4>
+              <p><strong>24</strong> rendez-vous cette semaine</p>
+              <p><strong>98</strong> rendez-vous ce mois</p>
+              <p><strong>⭐ 4.8</strong> note moyenne</p>
+              <p><strong>127</strong> avis patients</p>
+            </div>
+
+            <div class="card">
+              <h4>👥 Patients Récents</h4>
+              <div id="recentPatients" style="font-size: 0.9rem;">
+                <p>• Alice Martin - Consulté le 24 nov</p>
+                <p>• Pierre Leblanc - Consulté le 23 nov</p>
+                <p>• Sophie Rousseau - Consulté le 22 nov</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4>⚙️ Actions</h4>
+              <div class="quick-actions">
+                <button class="btn ghost" onclick="alert('Messagerie patients')" style="font-size: 0.9rem;">💬 Messagerie</button>
+                <button class="btn ghost" onclick="alert('Dossiers médicaux')" style="font-size: 0.9rem;">📋 Dossiers</button>
+                <button class="btn ghost" onclick="downloadAppointments()" style="font-size: 0.9rem;">📥 Exporter</button>
+              </div>
+            </div>
+          </div>
+          <div style="text-align: center; margin-top: 20px;">
+            <button class="btn ghost" onclick="logoutDoctor()">🚪 Déconnexion</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ℹ️ ABOUT SECTION -->
+      <div id="about" class="section">
+        <div class="container">
+          <div class="mini-hero">
+            <h3>ℹ️ À propos</h3>
+            <p>Plateforme de réservation médicale simplifiée</p>
+          </div>
+          <h4>Fonctionnalités</h4>
+          <ul>
+            <li><strong>Réservation rapide</strong> — Moins de 3 clics pour réserver</li>
+            <li><strong>Notifications</strong> — Rappels avant votre rendez-vous</li>
+            <li><strong>Hors-ligne</strong> — Fonctionne sans connexion internet</li>
+            <li><strong>Installation</strong> — Utilisez comme une application mobile</li>
+            <li><strong>Sécurité</strong> — Vos données restent privées</li>
+          </ul>
+          <h4>Technologie</h4>
+          <p>Cette Progressive Web App (PWA) est construite avec HTML5, CSS3 et JavaScript vanilla. Elle utilise un Service Worker pour le cache et les notifications hors-ligne.</p>
+          <h4>Contact</h4>
+          <p>Pour toute question, contactez : <strong>tjsadok123456789@gmail.com</strong></p>
+          <div class="links">
+            <a onclick="showSection('home')">Retour</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.min.js"></script>
+  <script>
+    // Navigation
+    function showSection(sectionId) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+      const sections = ['home', 'login', 'register', 'booking', 'doctor-login', 'doctor-login-form', 'doctor-register', 'dashboard', 'doctor', 'about'];
+      document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+        if (sections[i] === sectionId) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+    }
+
+    function toggleLoginPassword() {
+      const inp = document.getElementById('loginPassword');
+      const btn = document.querySelector('#login .password-toggle');
+      const t = inp.getAttribute('type') === 'password' ? 'text' : 'password';
+      inp.setAttribute('type', t);
+      btn.textContent = t === 'text' ? '🙈' : '👁️';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errorEl = document.getElementById('loginError');
+      const submitBtn = document.getElementById('loginSubmit');
+      
+      errorEl.textContent = '';
+      errorEl.classList.remove('show');
+      submitBtn.disabled = true;
+
+      if (!email || !password) {
+        errorEl.textContent = 'Veuillez remplir tous les champs';
+        errorEl.classList.add('show');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const emailPattern = /^\S+@\S+\.\S+$/;
+      if (!emailPattern.test(email)) {
+        errorEl.textContent = 'Adresse e-mail invalide';
+        errorEl.classList.add('show');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const user = { email, firstName: email.split('@')[0], loginTime: new Date().toISOString() };
+      try { localStorage.setItem('user', JSON.stringify(user)); } catch(_) {}
+      submitBtn.textContent = 'Connexion...';
+      setTimeout(() => {
+        document.getElementById('dashboardName').textContent = user.firstName;
+        showSection('dashboard');
+        alert('Connexion réussie — bienvenue ' + email);
+      }, 700);
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('regFirstName').value.trim();
+      const lastName = document.getElementById('regLastName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirmPassword = document.getElementById('regConfirmPassword').value;
+      const errorEl = document.getElementById('regError');
+      const submitBtn = document.getElementById('regSubmit');
+
+      errorEl.textContent = '';
+      errorEl.classList.remove('show');
+      submitBtn.disabled = true;
+
+      if (!firstName || !lastName || !email || !password) {
+        errorEl.textContent = 'Veuillez remplir tous les champs';
+        errorEl.classList.add('show');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        errorEl.textContent = 'Les mots de passe ne correspondent pas';
+        errorEl.classList.add('show');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const payload = { firstName, lastName, email, password, role: 'patient' };
+      try {
+        const resp = await fetch('api/register.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await resp.json();
+        if (json && json.success) {
+          alert('Bienvenue ' + firstName + ' ! Compte créé.');
+          showSection('login');
+        } else {
+          errorEl.textContent = 'Erreur: ' + (json && json.message ? json.message : 'Erreur serveur');
+          errorEl.classList.add('show');
+        }
+      } catch (err) {
+        errorEl.textContent = 'Erreur réseau — impossible de contacter le serveur';
+        errorEl.classList.add('show');
+      }
+      submitBtn.disabled = false;
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const specialty = document.getElementById('specialty').value;
+      const date = document.getElementById('date').value;
+      const name = document.getElementById('name').value;
+      const result = document.getElementById('bookingResult');
+
+      if (!specialty || !date || !name) {
+        alert('Veuillez remplir tous les champs');
+        return;
+      }
+
+      const booking = { specialty, date, name, booked_at: new Date().toISOString() };
+      try { localStorage.setItem('booking_' + Date.now(), JSON.stringify(booking)); } catch(_) {}
+      result.textContent = '✅ Réservation confirmée pour ' + name + ' le ' + date + ' (' + specialty + ')';
+      result.style.display = 'block';
+    });
+
+    document.getElementById('scheduleForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const day = document.getElementById('dayOfWeek').value;
+      const start = document.getElementById('startTime').value;
+      const end = document.getElementById('endTime').value;
+      alert('✅ Horaires enregistrés : ' + day + ' de ' + start + ' à ' + end);
+      this.reset();
+    });
+
+    function logoutDashboard() {
+      localStorage.removeItem('user');
+      alert('Vous avez été déconnecté');
+      showSection('home');
+    }
+
+    function logoutDoctor() {
+      localStorage.removeItem('doctor');
+      alert('Déconnexion médecin');
+      showSection('doctor-login');
+    }
+
+    function toggleDoctorLoginPassword() {
+      const inp = document.getElementById('doctorLoginPassword');
+      const btn = document.querySelector('#doctor-login-form .password-toggle');
+      const t = inp.getAttribute('type') === 'password' ? 'text' : 'password';
+      inp.setAttribute('type', t);
+      btn.textContent = t === 'text' ? '🙈' : '👁️';
+    }
+
+    // DOCTOR LOGIN
+    document.getElementById('doctorLoginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email = document.getElementById('doctorEmail').value.trim();
+      const password = document.getElementById('doctorLoginPassword').value;
+      const errorEl = document.getElementById('doctorLoginError');
+      const submitBtn = document.getElementById('doctorLoginSubmit');
+      
+      errorEl.textContent = '';
+      errorEl.classList.remove('show');
+      submitBtn.disabled = true;
+
+      if (!email || !password) {
+        errorEl.textContent = 'Veuillez remplir tous les champs';
+        errorEl.classList.add('show');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const emailPattern = /^\S+@\S+\.\S+$/;
+      if (!emailPattern.test(email)) {
+        errorEl.textContent = 'Adresse e-mail invalide';
+        errorEl.classList.add('show');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const doctor = { 
+        email, 
+        firstName: email.split('@')[0], 
+        specialty: 'Généraliste',
+        loginTime: new Date().toISOString() 
+      };
+      try { localStorage.setItem('doctor', JSON.stringify(doctor)); } catch(_) {}
+      submitBtn.textContent = 'Connexion...';
+      setTimeout(() => {
+        document.getElementById('doctorName').textContent = doctor.firstName;
+        document.getElementById('doctorSpecialty').textContent = doctor.specialty;
+        showSection('doctor');
+        alert('Connexion médecin réussie — bienvenue Dr. ' + doctor.firstName);
+      }, 700);
+    });
+
+    // DOCTOR REGISTER
+    document.getElementById('doctorRegisterForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('docFirstName').value.trim();
+      const lastName = document.getElementById('docLastName').value.trim();
+      const specialty = document.getElementById('docSpecialty').value;
+      const license = document.getElementById('docLicense').value.trim();
+      const clinic = document.getElementById('docClinic').value.trim();
+      const email = document.getElementById('docEmail').value.trim();
+      const phone = document.getElementById('docPhone').value.trim();
+      const password = document.getElementById('docPassword').value;
+      const confirmPassword = document.getElementById('docConfirmPassword').value;
+      const errorEl = document.getElementById('docRegError');
+      const submitBtn = document.getElementById('docRegSubmit');
+
+      errorEl.textContent = '';
+      errorEl.classList.remove('show');
+      submitBtn.disabled = true;
+
+      if (!firstName || !lastName || !specialty || !license || !clinic || !email || !phone || !password) {
+        errorEl.textContent = 'Veuillez remplir tous les champs';
+        errorEl.classList.add('show');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        errorEl.textContent = 'Les mots de passe ne correspondent pas';
+        errorEl.classList.add('show');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const payload = { 
+        firstName, 
+        lastName, 
+        email, 
+        password, 
+        specialty,
+        license,
+        clinic,
+        phone,
+        role: 'doctor' 
+      };
+      try {
+        const resp = await fetch('api/register.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await resp.json();
+        if (json && json.success) {
+          alert('Bienvenue Dr. ' + firstName + ' ! Compte créé.');
+          showSection('doctor-login-form');
+        } else {
+          errorEl.textContent = 'Erreur: ' + (json && json.message ? json.message : 'Erreur serveur');
+          errorEl.classList.add('show');
+        }
+      } catch (err) {
+        errorEl.textContent = 'Erreur réseau — impossible de contacter le serveur';
+        errorEl.classList.add('show');
+      }
+      submitBtn.disabled = false;
+    });
+
+    function editDoctorProfile() {
+      alert('Profil : modification non disponible dans cette version');
+    }
+
+    function downloadAppointments() {
+      alert('Téléchargement de vos rendez-vous en cours...');
+      const data = 'Date,Patient,Heure\n24/11/2025,John Doe,10:30\n24/11/2025,Jane Smith,14:00';
+      const blob = new Blob([data], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rendez-vous_' + new Date().toISOString().split('T')[0] + '.csv';
+      a.click();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.min.js').catch(function() {});
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      console.log('Install prompt available');
+    });
+
+    window.addEventListener('DOMContentLoaded', function() {
+      const user = localStorage.getItem('user');
+      if (user) {
+        try {
+          const userData = JSON.parse(user);
+          document.getElementById('dashboardName').textContent = userData.firstName || 'Jean';
+        } catch(e) {}
+      }
+    });
+  </script>
+</body>
+</html>

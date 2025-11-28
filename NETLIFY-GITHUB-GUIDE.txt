@@ -1,0 +1,139 @@
+╔═════════════════════════════════════════════════════════════════════════════╗
+║                                                                               ║
+║          🚀 GUIDE - PUBLIER SUR NETLIFY VIA GITHUB (5 minutes)               ║
+║                                                                               ║
+╚═════════════════════════════════════════════════════════════════════════════╝
+
+📍 ÉTAPE 1 : CRÉER UN COMPTE GITHUB (si vous en avez pas)
+═════════════════════════════════════════════════════════════════════════════
+
+1. Allez à : https://github.com/signup
+2. Email → Mot de passe → Nom d'utilisateur
+3. Confirmez votre email
+4. ✅ Compte créé !
+
+
+📍 ÉTAPE 2 : CRÉER UN REPOSITORY GITHUB
+═════════════════════════════════════════════════════════════════════════════
+
+1. Connectez-vous à GitHub
+2. Cliquez "+" en haut à droite
+3. "New repository"
+4. Remplissez :
+   • Repository name : rdvsante
+   • Description : Medical Appointment Booking App
+   • Public ✓ (important !)
+   • "Create repository"
+
+5. ✅ Repository créé !
+
+
+📍 ÉTAPE 3 : TÉLÉCHARGER VOS FICHIERS
+═════════════════════════════════════════════════════════════════════════════
+
+MÉTHODE A : Via le navigateur (plus facile)
+
+1. Allez sur votre repository : github.com/VOTRE_USERNAME/rdvsante
+2. Cliquez "Add file" → "Upload files"
+3. Glissez-déposez le dossier : C:\Users\tiouajni sadok\Desktop\rdvsante-deploy
+   → Ou sélectionnez les fichiers :
+      ✓ index.html
+      ✓ manifest.json
+      ✓ service-worker.min.js
+      ✓ dossier src/
+4. Commit → "Commit changes"
+5. ✅ Fichiers uploadés !
+
+
+MÉTHODE B : Avec Git (plus rapide si vous l'installez)
+
+1. Téléchargez Git : git-scm.com
+2. Installez-le
+3. Ouvrez PowerShell dans C:\Users\tiouajni sadok\Desktop\rdvsante-deploy
+4. Exécutez :
+   ```
+   git init
+   git add .
+   git commit -m "Initial commit"
+   git branch -M main
+   git remote add origin https://github.com/VOTRE_USERNAME/rdvsante.git
+   git push -u origin main
+   ```
+   (Remplacez VOTRE_USERNAME par votre username GitHub)
+5. ✅ Fichiers uploadés !
+
+
+📍 ÉTAPE 4 : CONNECTER GITHUB À NETLIFY
+═════════════════════════════════════════════════════════════════════════════
+
+1. Allez sur : https://app.netlify.com/
+2. Connectez-vous avec votre compte Netlify
+3. Trouvez votre projet "rdvsante"
+4. Onglet "Deploys" (celui où vous avez vu "Not linked")
+5. Cliquez "Link repository"
+6. Choisissez "GitHub"
+7. Autorisez Netlify à accéder à GitHub
+8. Cherchez et sélectionnez "rdvsante"
+9. Cliquez "Save & Deploy"
+10. ✅ Déploiement en cours !
+
+
+📍 ÉTAPE 5 : VÉRIFIER LE DÉPLOIEMENT
+═════════════════════════════════════════════════════════════════════════════
+
+1. Sur Netlify, attendez quelques secondes
+2. Status change de "Building" à "Published" (vert)
+3. URL de votre site : https://rdvsante.netlify.app
+4. Ouvrez-la dans un navigateur
+5. ✅ Votre site est EN LIGNE !
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+⚡ RACCOURCI RAPIDE
+═════════════════════════════════════════════════════════════════════════════
+
+Les fichiers sont prêts ici :
+📂 C:\Users\tiouajni sadok\Desktop\rdvsante-deploy
+
+Contient :
+✓ index.html (app-complete.html renommé)
+✓ manifest.json
+✓ service-worker.min.js
+✓ src/ (dossier complet)
+
+À faire :
+1. Créer repository GitHub
+2. Uploader les fichiers de ce dossier
+3. Connecter à Netlify
+4. Done ! ✅
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+❓ FAQ
+═════════════════════════════════════════════════════════════════════════════
+
+Q: "Où est mon site ?"
+A: https://rdvsante.netlify.app
+
+Q: "Je vois toujours 404"
+A: Attendez 2-3 minutes après le déploiement (Netlify rebuild)
+
+Q: "Comment changer le site ?"
+A: Modifiez les fichiers sur GitHub, Netlify redéploie automatiquement
+
+Q: "Je veux mon domaine perso"
+A: Sur Netlify → Site settings → Domain management → Add custom domain
+
+Q: "Combien ça coûte ?"
+A: Netlify gratuit = illimité (jusqu'à 100 GB/mois)
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+Besoin d'aide ? Consultez :
+• Guide complet : ETAPES/08-H-NETLIFY-DEPLOYMENT.txt
+• Troubleshooting : Cherchez votre erreur ci-dessus
+
+═════════════════════════════════════════════════════════════════════════════
